@@ -1398,3 +1398,18 @@ button:disabled{cursor:default;opacity:.45}
 .topic-links a:hover{border-color:#447b57}
 .topic-links a:focus-visible{outline:3px solid #588568;outline-offset:2px}
 @media(max-width:520px){.calc-fields,.topic-links{grid-template-columns:1fr}.article-calculator,.topic-entry{padding:18px}.article-calculator .btn{width:100%}}
+
+/* Approved homepage spacing — 2026-11-12. Ad settings are unchanged. */
+body.home-page.web { --site-w: 960px; }
+body.home-page.web :is(.site-head-in, .install-banner, .hero, .hub, .active-strip, .home-content, .site-foot-in) {
+  width: min(960px, calc(100% - 40px)); max-width: 960px; padding-inline: 0;
+}
+body.home-page.web .hero { align-items: start; padding-top: 32px; gap: 32px; }
+body.home-page.web .hero-copy { padding-top: 10px; }
+body.home-page.web .hero-title { font-size: clamp(32px, 3.4vw, 44px); line-height: 1.4; word-break: keep-all; }
+body.home-page.web .site-head-in { gap: 12px; }
+body.home-page.web .site-nav a { padding-inline: 9px; }
+@media (max-width: 900px) {
+  body.home-page.web .hero { gap: 26px; }
+  body.home-page.web .hero-copy { padding-top: 0; }
+}
