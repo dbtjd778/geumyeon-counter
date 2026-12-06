@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaff">
+  <title>맥 위젯에 추가 · 투데이큇</title>
+  <meta name="description" content="습관과 시작일을 선택하고 맥 알림 센터에 투데이큇 생활습관 카운터를 추가하세요.">
+  <link rel="icon" href="icon-192.png?v=20261206">
+  <link rel="stylesheet" href="style.css?v=20261206-widget-maker">
+  <script defer src="habits.js?v=20261206"></script>
+  <script defer src="mac-widget.js?v=20261206-widget-maker"></script>
+</head>
+<body>
+<header class="site-head">
+  <div class="site-head-in">
+    <a class="site-brand" href="index.html"><span class="site-mark" aria-hidden="true"></span>투데이큇</a>
+    <nav class="site-nav" aria-label="주 메뉴">
+      <a href="index.html">카운터</a>
+      <a href="guide-life.html">생활습관 가이드</a>
+      <a href="test.html">테스트</a>
+      <a href="tools.html">도구</a>
+      <a href="about.html">소개</a>
+    </nav>
+    <div class="site-install-actions">
+      <a class="site-cta" href="install.html">컴퓨터에 설치</a>
+      <a class="site-cta mac-widget-cta" href="mac-widget.html" aria-current="page">맥 위젯에 추가</a>
+    </div>
+  </div>
+</header>
+<main class="widget-setup">
+  <h1>맥 위젯에 추가</h1>
+  <p class="widget-intro">맥 알림 센터에서 내 습관이 며칠째인지 확인하세요.</p>
+  <div class="widget-workbench">
+    <section class="widget-stage" aria-label="위젯 미리보기">
+      <div class="widget-sample">
+        <span class="sample-brand"><img src="icon-192.png" alt="" width="21" height="21">투데이큇</span>
+        <span id="sampleHabit">커피</span>
+        <strong id="sampleDays">1일째</strong>
+        <span id="sampleDate"></span>
+      </div>
+      <span class="sample-note">중간 크기 미리보기</span>
+    </section>
+    <form id="widgetForm" class="widget-form">
+      <label for="widgetHabit">습관</label>
+      <select id="widgetHabit" required disabled></select>
+      <label for="widgetStart">시작일</label>
+      <input id="widgetStart" type="date" required disabled>
+      <button class="btn btn-primary" id="makeWidget" disabled>이 설정으로 위젯 만들기</button>
+      <p id="makerStatus" role="status"></p>
+      <details id="makerHelp">
+        <summary>처음 사용하는 Mac인가요?</summary>
+        <p>도우미를 받아 압축을 풀고 <strong>도우미 설치.command</strong>를 한 번 여세요. 설치가 끝나면 여기서 위젯을 만들 수 있어요.</p>
+        <a href="downloads/todayquit-widget-maker.zip" download>위젯 도우미 받기 (.zip)</a>
+        <small>macOS 14 이상 · Apple Command Line Tools가 없으면 터미널에서 <code>xcode-select --install</code>로 먼저 설치하세요. <a href="https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/">Apple 안내</a></small>
+      </details>
+      <noscript><p>습관을 선택하고 위젯을 만들려면 자바스크립트를 켜 주세요.</p></noscript>
+    </form>
+  </div>
+  <section class="widget-last-step">
+    <h2>알림 센터에 놓기</h2>
+    <p>위젯 앱이 열리면 맥 오른쪽 위 <strong>날짜·시간 → 위젯 편집</strong>을 누르세요. <strong>투데이큇</strong>을 검색해 원하는 크기의 <strong>＋</strong>를 누르면 끝이에요.</p>
+  </section>
+</main>
+</body>
+</html>

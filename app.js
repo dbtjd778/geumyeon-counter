@@ -97,7 +97,6 @@ function toInputValue(d) {
 }
 
 function getStartDate(id) { return parseDate(readStore(k('startDate', id))); }
-function setStartDate(d) { set('startDate', toInputValue(d)); }
 
 // 시작일이 1일차. 시작일이 아직 안 왔으면 0 이하가 나온다.
 function dayFor(start) {
@@ -269,7 +268,7 @@ function applyModeLabels() {
   $('startInputLabel').textContent = h.startLabel;
   $('settingsTitle').textContent = h.verb + ' 설정';
   $('obTitle').textContent = h.emoji + ' ' + h.verb;
-  $('obLead').textContent = h.obLead || '딱 한 번만 설정하면, 이후로는 알아서 세어드려요.';
+  $('obLead').textContent = h.obLead || '';
 
   // 성별·나이는 담배에서만 (평균 흡연량 비교용)
   for (const el of document.querySelectorAll('.only-profile')) {
@@ -288,7 +287,6 @@ function applyModeLabels() {
       el.href = h.testHref;
       setIfPresent('testPromoEmoji', (e) => { e.textContent = h.testEmoji; });
       setIfPresent('testPromoTitle', (e) => { e.textContent = h.testTitle; });
-      setIfPresent('testPromoSub', (e) => { e.textContent = h.testSub; });
       el.classList.remove('hidden');
     } else {
       el.classList.add('hidden');
@@ -317,7 +315,7 @@ function render() {
     $('dayNum').textContent = '0';
     $('nextGoal').innerHTML = getStartDate()
       ? `<strong>${1 - day}일</strong> 뒤에 시작해요`
-      : '시작일을 설정해 주세요';
+      : '';
   } else {
     $('dayNum').textContent = comma(day);
     const next = nextMilestone(day);
@@ -339,14 +337,20 @@ function render() {
   $('notSmoked').textContent = H().countText(shown * (p.count || 0));
 
   const start = getStartDate();
+  const widgetSetup = 'mac-widget.html#' + new URLSearchParams({habit: mode});
+  document.querySelector('.mac-widget-cta')?.setAttribute('href', widgetSetup);
+  const macLink = $('macWidgetLink');
+  if (macLink) {
+    macLink.href = widgetSetup;
+    macLink.classList.toggle('hidden', !start || !/Mac/.test(navigator.platform) || navigator.maxTouchPoints >= 2);
+  }
   $('startInfo').textContent = start
     ? `시작 ${start.getFullYear()}.${start.getMonth() + 1}.${start.getDate()}`
-    : '시작일 미설정';
+    : '';
 
   renderExtras(shown, p);
   renderSnowball();
   renderInsight();
-  renderHero();
   renderHub();
 }
 
@@ -585,18 +589,16 @@ function renderInsight() {
 
 // ===== 홈 화면 (브라우저로 열었을 때만 보이는 부분) =====
 
-// 첫 화면 문장 아래의 숫자. 세는 중인 습관이 있으면 그 일수를 보여준다.
-function renderHero() {
-  const el = $('heroCount');
-  if (!el) return;
-  const day = currentDay();
-  if (day > 0) {
-    el.innerHTML = `<strong>${comma(day)}일째</strong> ${H().name} 없이 지내는 중`;
-    el.classList.remove('hidden');
-  } else {
-    el.classList.add('hidden');
-  }
+const directory = $('hub');
+if (directory) {
+  const desktop = window.matchMedia('(min-width: 741px)');
+  directory.open = desktop.matches;
+  desktop.addEventListener('change', (event) => { directory.open = event.matches; });
 }
+
+document.querySelector('a[href="#records"]')?.addEventListener('click', () => {
+  $('journalPanel').open = true;
+});
 
 // 습관 목록 격자. 세는 중인 습관에는 며칠째인지 붙는다.
 function renderHub() {
@@ -604,15 +606,13 @@ function renderHub() {
   if (!grid) return;
   grid.textContent = '';
 
-  const active = [];
-
   for (const cat of HABIT_CATEGORIES) {
     const section = document.createElement('section');
     section.className = 'hub-cat';
 
-    const head = document.createElement('div');
-    head.className = 'hub-cat-head';
-    head.innerHTML = `<h3>${cat.label}</h3><span>${cat.lead}</span>`;
+    const head = document.createElement('h2');
+    head.className = 'habit-category-title';
+    head.textContent = cat.label;
     section.appendChild(head);
 
     const list = document.createElement('div');
@@ -620,7 +620,6 @@ function renderHub() {
 
     for (const h of habitsInCategory(cat.id)) {
       const day = dayFor(getStartDate(h.id));
-      if (day > 0) active.push({ h, day });
 
       const tile = document.createElement('a');
       tile.className = 'hub-tile' + (h.id === mode ? ' current' : '') + (day > 0 ? ' active' : '');
@@ -628,27 +627,14 @@ function renderHub() {
       tile.href = h.guideHref && h.guideHref.startsWith('quit-') ? h.guideHref : `index.html?h=${h.id}`;
       tile.dataset.habit = h.id;
       tile.innerHTML =
-        `<span class="hub-emoji">${h.emoji}</span>` +
+        `<span class="hub-emoji" aria-hidden="true">${h.emoji}</span>` +
         `<span class="hub-name">${h.name}</span>` +
-        `<span class="hub-tag">${day > 0 ? `<b>${comma(day)}일째</b>` : h.tagline}</span>`;
+        (day > 0 ? `<span class="hub-tag">${comma(day)}일째</span>` : '');
       list.appendChild(tile);
     }
 
     section.appendChild(list);
     grid.appendChild(section);
-  }
-
-  // 세는 중인 습관 요약
-  const strip = $('activeStrip');
-  if (strip) {
-    if (active.length) {
-      strip.innerHTML = '<span class="active-label">세는 중</span>' + active.map(({ h, day }) =>
-        `<a class="active-chip" href="index.html?h=${h.id}" data-habit="${h.id}">${h.emoji} ${h.name} <b>${comma(day)}일째</b></a>`
-      ).join('');
-      strip.classList.remove('hidden');
-    } else {
-      strip.classList.add('hidden');
-    }
   }
 }
 
@@ -660,7 +646,7 @@ document.addEventListener('click', (e) => {
   switchMode(a.dataset.habit);
   const w = $('widget');
   if (w && document.body.classList.contains('web')) {
-    w.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    w.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 });
 
@@ -1046,8 +1032,8 @@ $('failBtn').addEventListener('click', () => {
   const day = Math.max(currentDay(), 0);
   $('failConfirmMsg').textContent =
     day > 0
-      ? `지금까지 쌓은 ${comma(day)}일과 ${fmtMain(day * unitPerDay())} 기록이 사라지고 처음부터 다시 시작해요.`
-      : '기록을 처음부터 다시 설정해요.';
+      ? `지금까지 쌓은 ${comma(day)}일과 ${fmtMain(day * unitPerDay())} 카운터를 새로 시작해요. 일지와 주간 목표는 유지돼요.`
+      : '시작일을 다시 정해요. 일지와 주간 목표는 유지돼요.';
   openOverlay('failConfirm');
 });
 
@@ -1063,8 +1049,10 @@ $('failOk').addEventListener('click', () => {
 
 $('restartSave').addEventListener('click', () => {
   const d = parseDate($('restartInput').value);
-  if (!d) { $('restartInput').focus(); return; }
-  setStartDate(d);
+  if (!d) return formError('restart', $('restartInput'), '다시 시작할 날짜를 입력해 주세요.');
+  if (!set('startDate', toInputValue(d))) {
+    return formError('restart', null, '시작일을 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.');
+  }
   suppressTodayCelebration();
   particles.ashOff();
   closeOverlay('failRestart');
@@ -1161,14 +1149,18 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+  if (isStandalone() && e.target === document.body && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey &&
+      (e.key === 'Home' || e.key === 'End') && !document.querySelector('.overlay:not(.hidden)')) {
+    e.preventDefault();
+    window.scrollTo({top: e.key === 'Home' ? 0 : document.scrollingElement.scrollHeight, behavior: 'instant'});
+    return;
+  }
   if (e.key !== 'Escape') return;
   closeHabitMenu();
   if (!$('onboarding').classList.contains('hidden')) cancelOnboarding();
 });
 
-// ===== 자동 실행 안내 배너 =====
-
-const KEY_BANNER = 'qs.bannerDismissed';
+// ===== 설치된 앱과 브라우저 화면 구분 =====
 
 function isStandalone() {
   return window.matchMedia('(display-mode: standalone)').matches
@@ -1176,7 +1168,7 @@ function isStandalone() {
     || window.navigator.standalone === true;
 }
 
-function initInstallBanner() {
+function initDisplayMode() {
   const standalone = isStandalone();
 
   // 브라우저로 열었을 때만 카운터 주변에 사이트 홈이 펼쳐진다
@@ -1184,24 +1176,14 @@ function initInstallBanner() {
 
   $('ghostBtn').textContent = standalone ? '자동 실행 설정' : '데스크탑에 설치';
   $('ghostBtn').href = standalone ? 'install.html#autostart' : 'install.html';
-
-  const show = !standalone && readStore(KEY_BANNER) !== '1';
-  setIfPresent('installBanner', (el) => el.classList.toggle('hidden', !show));
-  document.body.classList.toggle('has-banner', show);
 }
-
-setIfPresent('bannerClose', (el) => el.addEventListener('click', () => {
-  writeStore(KEY_BANNER, '1');
-  $('installBanner').classList.add('hidden');
-  document.body.classList.remove('has-banner');
-}));
 
 // ===== 시작 =====
 
 migrateOldKeys();
 migrateCoffeeKeys();
 migrateFlourKeys();
-initInstallBanner();
+initDisplayMode();
 
 // 주소에 ?h=coffee 처럼 습관이 적혀 있으면 그걸 먼저 연다
 const urlHabit = (location.search.match(/[?&]h=([a-z]+)/) || [])[1];
@@ -1209,12 +1191,15 @@ const savedMode = readStore(KEY_MODE);
 if (HABITS[pageHabit]) mode = pageHabit;
 else if (HABITS[urlHabit]) mode = urlHabit;
 else if (HABITS[savedMode]) mode = savedMode;
+else mode = Object.keys(HABITS).find((habit) => getStartDate(habit)) || 'coffee';
 if (HABITS[pageHabit] || HABITS[urlHabit]) writeStore(KEY_MODE, mode);
 
 applyModeLabels();
 render();
 
-if (getStartDate()) {
+if (location.hash === '#records') {
+  $('journalPanel').open = true;
+} else if (getStartDate()) {
   setTimeout(checkMilestone, 600);
 } else if ((!pageHabit && HABITS[urlHabit]) || isStandalone()) {
   fillOnboarding();

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>데스크탑에 설치 — 투데이큇</title>
 <meta name="description" content="컴퓨터를 켤 때마다 카운터가 자동으로 뜨게 하는 방법. 윈도우(크롬·엣지)와 맥(사파리·크롬) 모두 설치 파일 없이 브라우저 기능으로 앱처럼 설치할 수 있습니다.">
-<meta name="theme-color" content="#f4f6f3">
+<meta name="theme-color" content="#fbfaff">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=20260909a">
+<link rel="icon" href="icon-192.png?v=20261206">
+<link rel="stylesheet" href="style.css?v=20261206-widget-maker">
 <link rel="canonical" href="https://todayquit.com/install.html">
 <meta property="og:site_name" content="투데이큇">
 <meta property="og:type" content="website">
@@ -16,25 +16,30 @@
 <meta property="og:url" content="https://todayquit.com/install.html">
 <meta property="og:title" content="데스크탑에 설치 — 투데이큇">
 <meta property="og:description" content="컴퓨터를 켤 때마다 카운터가 자동으로 뜨게 하는 방법. 윈도우(크롬·엣지)와 맥(사파리·크롬) 모두 설치 파일 없이 브라우저 기능으로 앱처럼 설치할 수 있습니다.">
-<meta property="og:image" content="https://todayquit.com/icon-512.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://todayquit.com/habits-cover.png">
+<meta name="twitter:card" content="summary_large_image">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5211829862421684" crossorigin="anonymous"></script>
 <script defer src="analytics.js?v=20260913b"></script>
 </head>
 <body>
 
-<div class="page">
-  <header class="page-head">
-    <a class="brand" href="index.html">오늘만 하고 끊을게</a>
-    <nav>
+<header class="site-head">
+  <div class="site-head-in">
+    <a class="site-brand" href="index.html"><span class="site-mark" aria-hidden="true"></span>투데이큇</a>
+    <nav class="site-nav" aria-label="주 메뉴">
       <a href="index.html">카운터</a>
-      <a href="guide.html">금연 정보</a>
-      <a href="guide-drink.html">금주 정보</a>
+      <a href="guide-life.html">생활습관 가이드</a>
       <a href="test.html">테스트</a>
       <a href="tools.html">도구</a>
       <a href="about.html">소개</a>
     </nav>
-  </header>
+    <div class="site-install-actions">
+      <a class="site-cta" href="install.html">컴퓨터에 설치</a>
+      <a class="site-cta mac-widget-cta" href="mac-widget.html">맥 위젯에 추가</a>
+    </div>
+  </div>
+</header>
+<div class="page">
 
   <h1>데스크탑에 설치</h1>
   <p class="updated">최종 수정일: 2026년 10월 7일</p>
@@ -178,20 +183,27 @@
     state.textContent = '버튼을 누르면 설치 창이 뜹니다.';
   });
 
-  btn.addEventListener('click', function () {
+  btn.addEventListener('click', async function () {
     if (!deferred) return;
-    deferred.prompt();
-    deferred.userChoice.then(function (choice) {
+    var pending = deferred;
+    deferred = null;
+    btn.disabled = true;
+    try {
+      await pending.prompt();
+      var choice = await pending.userChoice;
       if (choice.outcome === 'accepted') {
-        btn.disabled = true;
-        btn.textContent = '설치했어요';
-        state.textContent = '이제 아래 2단계에서 자동 실행을 켜주세요.';
+        btn.textContent = '설치 요청 완료';
+        state.textContent = '설치가 끝나면 아래 2단계에서 자동 실행을 켜주세요.';
+      } else {
+        state.textContent = '설치 창을 닫았어요. 다시 설치하려면 브라우저 메뉴를 이용하세요.';
       }
-      deferred = null;
-    });
+    } catch {
+      state.textContent = '설치 창을 열 수 없어요. 브라우저 메뉴를 이용하세요.';
+    }
   });
 
   window.addEventListener('appinstalled', function () {
+    deferred = null;
     btn.disabled = true;
     btn.textContent = '설치했어요';
     state.textContent = '이제 아래 2단계에서 자동 실행을 켜주세요.';
